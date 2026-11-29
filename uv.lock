@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13.5"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -321,9 +321,12 @@ wheels = [
 
 [[package]]
 name = "chess"
-version = "1.11.2"
+version = "2.0.0rc1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/93/09/7d04d7581ae3bb8b598017941781bceb7959dd1b13e3ebf7b6a2cd843bc9/chess-1.11.2.tar.gz", hash = "sha256:a8b43e5678fdb3000695bdaa573117ad683761e5ca38e591c4826eba6d25bb39", size = 6131385, upload-time = "2025-02-25T19:10:27.328Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c0/3f/508d317b78afa88c60cb193f1e92c824b4dcb9efdf0d3c4a1ef1f178f5f8/chess-2.0.0rc1.tar.gz", hash = "sha256:9778d36f6f9b209d543d92c2ec4a577a1c346f7ec3c073e91c5068c63395f933", size = 202230, upload-time = "2026-11-29T17:46:55.674Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/01/ab/eca35b1df53aec9b17e55a2e160793052f99cb831b290b912c8da83c5e58/chess-2.0.0rc1-py3-none-any.whl", hash = "sha256:b0977f3f7e0ba5baaa3ca4064bb1c46cd79eb1d73a2e48e486b0539c2529d43f", size = 192688, upload-time = "2026-11-29T17:46:53.929Z" },
+]
 
 [[package]]
 name = "frozenlist"
@@ -637,7 +640,7 @@ requires-dist = [
     { name = "aiohttp", specifier = "~=3.14.5" },
     { name = "brotli", specifier = "~=1.2.1" },
     { name = "cbor2", specifier = "~=6.3.0" },
-    { name = "chess", specifier = "~=1.11.2" },
+    { name = "chess", specifier = "~=2.0.0rc1" },
     { name = "tinyhtml", specifier = "~=1.3.0" },
 ]
 

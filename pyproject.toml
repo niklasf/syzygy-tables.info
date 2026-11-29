@@ -11,7 +11,7 @@ dependencies = [
     "aiohttp~=3.14.5",
     "Brotli~=1.2.1",
     "cbor2~=6.3.0",
-    "chess~=1.11.2",
+    "chess~=2.0.0rc1",
     "tinyhtml~=1.3.0",
 ]
 

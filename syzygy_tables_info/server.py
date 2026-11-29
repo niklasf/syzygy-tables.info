@@ -6,6 +6,7 @@ import itertools
 import logging
 import math
 import os
+import re
 import textwrap
 from typing import Any, Awaitable, Callable, Dict, List, Optional
 
@@ -28,6 +29,8 @@ DEFAULT_FEN = "4k3/8/8/8/8/8/8/4K3 w - - 0 1"
 
 EMPTY_FEN = "8/8/8/8/8/8/8/8 w - - 0 1"
 
+TABLENAME_REGEX = re.compile(r"^[KQRBNP]+v[KQRBNP]+\Z")
+
 
 kib = syzygy_tables_info.views.kib
 
@@ -49,12 +52,7 @@ def with_turn(board: chess.Board, turn: chess.Color) -> chess.Board:
 
 
 def is_valid(board: chess.Board) -> bool:
-    return (
-        board.status()
-        & ~chess.STATUS_IMPOSSIBLE_CHECK
-        & ~chess.STATUS_TOO_MANY_CHECKERS
-        == chess.STATUS_VALID
-    )
+    return board.status() & ~chess.STATUS_IMPOSSIBLE_CHECK == chess.STATUS_VALID
 
 
 @aiohttp.web.middleware
@@ -220,9 +218,9 @@ def sort_key(endgame: str) -> Any:
     return (
         len(endgame),
         len(w),
-        [-chess.syzygy.PCHR.index(p) for p in w],
+        [-"KQRBNP".index(p) for p in w],
         len(b),
-        [-chess.syzygy.PCHR.index(p) for p in b],
+        [-"KQRBNP".index(p) for p in b],
     )
 
 
@@ -292,11 +290,11 @@ async def syzygy_vs_syzygy_pgn(
 
     # Starting comment.
     if result["dtz"] == 0:
-        game.comment = "Tablebase draw"
+        game.comments = ["Tablebase draw"]
     elif result["dtz"] is not None:
-        game.comment = "DTZ %d" % (result["dtz"],)
+        game.comments = [f"DTZ {result['dtz']}"]
     else:
-        game.comment = "Position not in tablebases"
+        game.comments = ["Position not in tablebases"]
 
     # Follow the DTZ mainline.
     dtz = result["dtz"]
@@ -307,19 +305,19 @@ async def syzygy_vs_syzygy_pgn(
         dtz = move_info["dtz"]
 
         if board.halfmove_clock == 0:
-            node.comment = "%s with DTZ %d" % (chess.syzygy.calc_key(board), dtz)
+            node.comments = [f"{chess.syzygy.calc_key(board)} with DTZ {dtz}"]
 
     # Final comment.
     if res.status not in [200, 404]:
-        node.comment = f"Unexpected internal status code {res.status}"
+        node.comments = [f"Unexpected internal status code {res.status}"]
     elif board.is_checkmate():
-        node.comment = "Checkmate"
+        node.comments = ["Checkmate"]
     elif board.is_stalemate():
-        node.comment = "Stalemate"
+        node.comments = ["Stalemate"]
     elif board.is_insufficient_material():
-        node.comment = "Insufficient material"
+        node.comments = ["Insufficient material"]
     elif dtz is not None and dtz != 0 and result["winner"] is None:
-        node.comment = "Draw claimed at DTZ %d" % (dtz,)
+        node.comments = [f"Draw claimed at DTZ {dtz}"]
 
     # Set result.
     if dtz is not None:
@@ -669,7 +667,7 @@ async def stats_doc(request: aiohttp.web.Request) -> aiohttp.web.Response:
 @routes.get("/stats/{material}.json")
 async def stats_json(request: aiohttp.web.Request) -> aiohttp.web.Response:
     table = request.match_info["material"]
-    if len(table) > 7 + 1 or not chess.syzygy.TABLENAME_REGEX.match(table):
+    if len(table) > 7 + 1 or not TABLENAME_REGEX.match(table):
         raise aiohttp.web.HTTPNotFound()
 
     normalized = chess.syzygy.normalize_tablename(table)
